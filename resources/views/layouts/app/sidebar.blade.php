@@ -25,7 +25,7 @@
             <flux:spacer />
 
             <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
+                <flux:sidebar.item icon="folder-git-2" href="https://github.com/Silentt9879/kairos" target="_blank">
                     {{ __('Repository') }}
                 </flux:sidebar.item>
 
