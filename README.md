@@ -14,12 +14,12 @@ keeping track of recurring bills and subscriptions: what's due, what's paid and 
 - A bills list sorted by next due date, with a paid, due or overdue status and a one-click
   **Mark paid** button
 - A page for each bill with its payment history and the total paid
+- A dashboard with this month's total, how much is paid and left to pay, overdue bills, bills
+  due in the next 7 days and a 6-month chart of payments
 - Users can only see and change their own bills (a Laravel policy)
 
 ### Coming next
 
-- Dashboard: this month's total, paid and left to pay, overdue and upcoming bills, and a
-  6-month spending chart
 - A daily scheduled command that emails reminders for bills that are due soon
 - A REST API with Sanctum tokens to list bills, add a bill and mark a bill paid
 
@@ -71,6 +71,9 @@ You need PHP 8.4, Composer, Node.js and MariaDB or MySQL.
 5. Open http://localhost:8000 and register an account. Emails, such as the verification link,
    are written to `storage/logs/laravel.log`.
 
+To try it with sample data instead, run `php artisan db:seed` on an empty database and sign in
+as `test@example.com` with the password `password`.
+
 ## Tests
 
 ```bash
@@ -82,5 +85,6 @@ composer test      # code style, static analysis and tests
 
 - [`app/Models`](app/Models): `Bill` (due dates and status), `Payment` and `User`
 - [`app/Livewire/Bills`](app/Livewire/Bills): the bills list, the add/edit form and the bill page
+- [`app/Livewire/Dashboard.php`](app/Livewire/Dashboard.php): this month's totals and the chart data
 - [`app/Policies/BillPolicy.php`](app/Policies/BillPolicy.php): who can see and change a bill
 - [`tests/Feature/Bills`](tests/Feature/Bills): tests for due dates, the list, the form and the bill page

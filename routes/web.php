@@ -3,12 +3,13 @@
 use App\Livewire\Bills\BillForm;
 use App\Livewire\Bills\BillList;
 use App\Livewire\Bills\BillShow;
+use App\Livewire\Dashboard;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::livewire('dashboard', Dashboard::class)->name('dashboard');
 
     Route::livewire('bills', BillList::class)->name('bills.index');
     // bills/create must come before bills/{bill}, or "create" would be read as a bill id.
