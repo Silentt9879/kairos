@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $remind_days_before
  * @property string|null $notes
  * @property bool $is_active
+ * @property CarbonImmutable|null $last_reminded_period
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Payment|null $latestPayment
@@ -50,6 +51,7 @@ class Bill extends Model
             'due_month' => 'integer',
             'remind_days_before' => 'integer',
             'is_active' => 'boolean',
+            'last_reminded_period' => 'date',
         ];
     }
 
@@ -150,6 +152,34 @@ class Bill extends Model
         $this->setRelation('latestPayment', $payment);
 
         return $payment;
+    }
+
+    /**
+     * A reminder goes out once per period, from remind_days_before days
+     * before the due date. If that day was missed, it goes out late.
+     */
+    public function needsReminder(): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+
+        $dueDate = $this->nextDueDate();
+
+        if ($this->last_reminded_period?->equalTo($dueDate->startOfMonth())) {
+            return false;
+        }
+
+        return CarbonImmutable::today()->greaterThanOrEqualTo($dueDate->subDays($this->remind_days_before));
+    }
+
+    /**
+     * Remember that the reminder for the next due period has been sent.
+     */
+    public function markReminded(): void
+    {
+        $this->last_reminded_period = $this->nextDueDate()->startOfMonth();
+        $this->save();
     }
 
     /**

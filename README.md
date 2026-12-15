@@ -16,11 +16,12 @@ keeping track of recurring bills and subscriptions: what's due, what's paid and 
 - A page for each bill with its payment history and the total paid
 - A dashboard with this month's total, how much is paid and left to pay, overdue bills, bills
   due in the next 7 days and a 6-month chart of payments
+- Reminder emails from a daily scheduled command, a chosen number of days before each bill is
+  due, and only one per bill per period
 - Users can only see and change their own bills (a Laravel policy)
 
 ### Coming next
 
-- A daily scheduled command that emails reminders for bills that are due soon
 - A REST API with Sanctum tokens to list bills, add a bill and mark a bill paid
 
 ## How due dates work
@@ -74,6 +75,13 @@ You need PHP 8.4, Composer, Node.js and MariaDB or MySQL.
 To try it with sample data instead, run `php artisan db:seed` on an empty database and sign in
 as `test@example.com` with the password `password`.
 
+### Reminder emails
+
+`php artisan bills:send-reminders` emails a reminder for each bill whose reminder window has
+started. It's scheduled for 08:00 every day: run `php artisan schedule:work` to start the
+scheduler locally, or run the command yourself. The emails are written to
+`storage/logs/laravel.log`.
+
 ## Tests
 
 ```bash
@@ -86,5 +94,7 @@ composer test      # code style, static analysis and tests
 - [`app/Models`](app/Models): `Bill` (due dates and status), `Payment` and `User`
 - [`app/Livewire/Bills`](app/Livewire/Bills): the bills list, the add/edit form and the bill page
 - [`app/Livewire/Dashboard.php`](app/Livewire/Dashboard.php): this month's totals and the chart data
+- [`app/Console/Commands/SendBillReminders.php`](app/Console/Commands/SendBillReminders.php) and
+  [`app/Notifications/BillDueReminder.php`](app/Notifications/BillDueReminder.php): the reminder emails
 - [`app/Policies/BillPolicy.php`](app/Policies/BillPolicy.php): who can see and change a bill
 - [`tests/Feature/Bills`](tests/Feature/Bills): tests for due dates, the list, the form and the bill page
