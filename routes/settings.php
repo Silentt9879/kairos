@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Settings\ApiTokens;
 use App\Livewire\Settings\Appearance;
 use App\Livewire\Settings\Profile;
 use App\Livewire\Settings\Security;
@@ -19,6 +20,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             'password.confirm',
         ])
         ->name('security.edit');
+
+    // Creating a token gives full access to the account's bills, so ask for the password again first.
+    Route::livewire('settings/api-tokens', ApiTokens::class)
+        ->middleware([
+            'password.confirm',
+        ])
+        ->name('api-tokens.edit');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

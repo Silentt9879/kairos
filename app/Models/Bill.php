@@ -56,6 +56,18 @@ class Bill extends Model
     }
 
     /**
+     * Only yearly bills have a due month, wherever the bill is saved from (the form or the API).
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Bill $bill) {
+            if ($bill->frequency !== 'yearly') {
+                $bill->due_month = null;
+            }
+        });
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo

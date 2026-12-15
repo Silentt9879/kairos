@@ -19,7 +19,8 @@ class BillList extends Component
         $bills = Auth::user()->bills()
             ->with('latestPayment')
             ->get()
-            ->sortBy(fn (Bill $bill) => $bill->nextDueDate());
+            ->sortBy(fn (Bill $bill) => $bill->nextDueDate())
+            ->sortByDesc('is_active'); // inactive bills last (a stable sort keeps the due-date order)
 
         return view('livewire.bills.bill-list', ['bills' => $bills]);
     }

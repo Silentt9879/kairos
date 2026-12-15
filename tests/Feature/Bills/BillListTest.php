@@ -32,6 +32,19 @@ class BillListTest extends TestCase
             ->assertDontSee('Not my rent');
     }
 
+    public function test_bills_are_sorted_soonest_due_first_with_inactive_bills_last(): void
+    {
+        $this->travelTo('2026-03-10');
+        $user = User::factory()->create();
+        Bill::factory()->for($user)->create(['name' => 'Water', 'due_day' => 28]);
+        Bill::factory()->for($user)->inactive()->create(['name' => 'Old gym', 'due_day' => 12]);
+        Bill::factory()->for($user)->create(['name' => 'Electricity', 'due_day' => 15]);
+
+        $this->actingAs($user)
+            ->get(route('bills.index'))
+            ->assertSeeInOrder(['Electricity', 'Water', 'Old gym']);
+    }
+
     public function test_an_empty_list_shows_a_message(): void
     {
         $this->actingAs(User::factory()->create())

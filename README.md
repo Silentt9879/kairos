@@ -11,18 +11,16 @@ keeping track of recurring bills and subscriptions: what's due, what's paid and 
   passkeys (from the Laravel Livewire starter kit)
 - Add and edit monthly or yearly bills in eight categories, or mark a bill inactive to stop
   tracking it
-- A bills list sorted by next due date, with a paid, due or overdue status and a one-click
-  **Mark paid** button
+- A bills list sorted by next due date (inactive bills last), with a paid, due or overdue
+  status and a one-click **Mark paid** button
 - A page for each bill with its payment history and the total paid
 - A dashboard with this month's total, how much is paid and left to pay, overdue bills, bills
   due in the next 7 days and a 6-month chart of payments
 - Reminder emails from a daily scheduled command, a chosen number of days before each bill is
   due, and only one per bill per period
+- A REST API with Sanctum tokens to list bills, add a bill and mark a bill paid, with tokens
+  created and deleted on a settings page
 - Users can only see and change their own bills (a Laravel policy)
-
-### Coming next
-
-- A REST API with Sanctum tokens to list bills, add a bill and mark a bill paid
 
 ## How due dates work
 
@@ -39,8 +37,8 @@ The rules live in [`app/Models/Bill.php`](app/Models/Bill.php):
 - PHP 8.4 and Laravel 13
 - Livewire 4 with Flux UI, Tailwind CSS and Vite
 - MariaDB (MySQL-compatible), with in-memory SQLite for tests
-- Laravel Fortify for authentication
-- Pest for tests, Pint for code style and PHPStan (Larastan) at level 7
+- Laravel Fortify for authentication and Laravel Sanctum for API tokens
+- PHPUnit for tests, Pint for code style and PHPStan (Larastan) at level 7
 - GitHub Actions runs the style check, static analysis and tests on every push
 
 ## Running it locally
@@ -82,6 +80,62 @@ started. It's scheduled for 08:00 every day: run `php artisan schedule:work` to 
 scheduler locally, or run the command yourself. The emails are written to
 `storage/logs/laravel.log`.
 
+## REST API
+
+Every request needs a token. Sign in, open **Settings > API tokens**, create a token and copy
+it: it's shown only once. Send it in an `Authorization: Bearer` header. Responses are JSON.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/bills` | Your bills, soonest due first (inactive last), with the next due date and status |
+| `POST /api/bills` | Adds a bill (the same fields and rules as the form); answers `201` |
+| `POST /api/bills/{id}/payments` | Marks the bill's current period paid; answers `201`, or `422` if nothing is due |
+
+```bash
+# List your bills
+curl http://localhost:8000/api/bills \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+
+# Add a bill
+curl http://localhost:8000/api/bills \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Home internet", "category": "internet", "amount": 129, "frequency": "monthly", "due_day": 20}'
+
+# Mark bill 1 paid
+curl -X POST http://localhost:8000/api/bills/1/payments \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+(In PowerShell, end the lines with a backtick instead of `\`, or put each command on one line.)
+
+A bill looks like this:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "Home internet",
+    "category": "internet",
+    "amount": "129.00",
+    "frequency": "monthly",
+    "due_day": 20,
+    "due_month": null,
+    "remind_days_before": 3,
+    "notes": null,
+    "is_active": true,
+    "next_due_date": "2026-12-20",
+    "status": "due"
+  }
+}
+```
+
+Without a valid token the API answers `401`, invalid data gets `422` with the errors, and
+another user's bill gets `403`.
+
 ## Tests
 
 ```bash
@@ -96,5 +150,9 @@ composer test      # code style, static analysis and tests
 - [`app/Livewire/Dashboard.php`](app/Livewire/Dashboard.php): this month's totals and the chart data
 - [`app/Console/Commands/SendBillReminders.php`](app/Console/Commands/SendBillReminders.php) and
   [`app/Notifications/BillDueReminder.php`](app/Notifications/BillDueReminder.php): the reminder emails
+- [`routes/api.php`](routes/api.php), [`app/Http/Controllers/Api`](app/Http/Controllers/Api),
+  [`app/Http/Resources`](app/Http/Resources) and [`app/Http/Requests`](app/Http/Requests): the REST API
+- [`app/Livewire/Settings/ApiTokens.php`](app/Livewire/Settings/ApiTokens.php): creating and deleting API tokens
 - [`app/Policies/BillPolicy.php`](app/Policies/BillPolicy.php): who can see and change a bill
 - [`tests/Feature/Bills`](tests/Feature/Bills): tests for due dates, the list, the form and the bill page
+- [`tests/Feature/Api`](tests/Feature/Api): tests for the REST API

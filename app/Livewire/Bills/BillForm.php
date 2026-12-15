@@ -62,8 +62,7 @@ class BillForm extends Component
     {
         $data = $this->validate($this->billRules());
 
-        // Only yearly bills have a due month. Empty optional fields are stored as NULL.
-        $data['due_month'] = $data['frequency'] === 'yearly' ? $data['due_month'] : null;
+        // An empty notes field is stored as NULL. (The Bill model clears due_month for monthly bills.)
         $data['notes'] = $data['notes'] ?: null;
 
         if ($this->bill) {
