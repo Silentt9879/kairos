@@ -27,19 +27,11 @@
 
             <flux:table.rows>
                 @foreach ($bills as $bill)
-                    @php
-                        $status = $bill->status();
-                        $statusColor = match ($status) {
-                            'paid' => 'green',
-                            'due' => 'amber',
-                            'overdue' => 'red',
-                            default => 'zinc',
-                        };
-                    @endphp
-
                     <flux:table.row :key="$bill->id">
                         <flux:table.cell>
-                            <div class="font-medium text-zinc-800 dark:text-white">{{ $bill->name }}</div>
+                            <flux:link :href="route('bills.show', $bill)" variant="ghost" :accent="false" wire:navigate>
+                                {{ $bill->name }}
+                            </flux:link>
                             <div class="text-xs">{{ ucfirst($bill->category) }} · {{ ucfirst($bill->frequency) }}</div>
                         </flux:table.cell>
 
@@ -52,12 +44,12 @@
                         </flux:table.cell>
 
                         <flux:table.cell>
-                            <flux:badge size="sm" :color="$statusColor">{{ ucfirst($status) }}</flux:badge>
+                            <x-bill-status :bill="$bill" />
                         </flux:table.cell>
 
                         <flux:table.cell align="end">
                             <div class="flex justify-end gap-2">
-                                @if (in_array($status, ['due', 'overdue']))
+                                @if ($bill->canBeMarkedPaid())
                                     <flux:button size="sm" icon="check" wire:click="markPaid({{ $bill->id }})">
                                         {{ __('Mark paid') }}
                                     </flux:button>

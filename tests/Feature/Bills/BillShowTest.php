@@ -1,0 +1,95 @@
+<?php
+
+namespace Tests\Feature\Bills;
+
+use App\Livewire\Bills\BillShow;
+use App\Models\Bill;
+use App\Models\Payment;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class BillShowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guests_are_redirected_to_the_login_page(): void
+    {
+        $bill = Bill::factory()->create();
+
+        $this->get(route('bills.show', $bill))->assertRedirect(route('login'));
+    }
+
+    public function test_the_bill_details_and_payment_history_are_shown_newest_first(): void
+    {
+        $this->travelTo('2026-05-10');
+        $user = User::factory()->create();
+        $bill = Bill::factory()->for($user)->create([
+            'name' => 'Home internet',
+            'amount' => 129,
+            'due_day' => 20,
+            'notes' => 'Account 12345',
+        ]);
+        Payment::factory()->for($bill)->create(['period' => '2026-03-01', 'paid_on' => '2026-03-18', 'amount' => 129]);
+        Payment::factory()->for($bill)->create(['period' => '2026-04-01', 'paid_on' => '2026-04-19', 'amount' => 129]);
+
+        $this->actingAs($user)
+            ->get(route('bills.show', $bill))
+            ->assertOk()
+            ->assertSee('Home internet')
+            ->assertSee('Day 20 of every month')
+            ->assertSee('3 days before')
+            ->assertSee('Account 12345')
+            ->assertSeeInOrder(['April 2026', '19 Apr 2026', 'March 2026', '18 Mar 2026'])
+            ->assertSee('RM 258.00');
+    }
+
+    public function test_a_bill_with_no_payments_says_so(): void
+    {
+        $user = User::factory()->create();
+        $bill = Bill::factory()->for($user)->create();
+
+        $this->actingAs($user)
+            ->get(route('bills.show', $bill))
+            ->assertOk()
+            ->assertSee('No payments yet.');
+    }
+
+    public function test_a_bill_can_be_marked_paid_from_its_page(): void
+    {
+        $this->travelTo('2026-03-10');
+        $user = User::factory()->create();
+        $bill = Bill::factory()->for($user)->create(['due_day' => 15]);
+
+        $this->actingAs($user);
+
+        Livewire::test(BillShow::class, ['bill' => $bill])
+            ->assertSee('Mark paid')
+            ->call('markPaid', $bill->id)
+            ->assertSee('March 2026')
+            ->assertSee('Paid')
+            ->assertDontSee('Mark paid');
+
+        $this->assertSame(1, $bill->payments()->count());
+    }
+
+    public function test_users_cannot_view_another_users_bill(): void
+    {
+        $bill = Bill::factory()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('bills.show', $bill))
+            ->assertForbidden();
+    }
+
+    public function test_the_bills_list_links_to_each_bill(): void
+    {
+        $user = User::factory()->create();
+        $bill = Bill::factory()->for($user)->create();
+
+        $this->actingAs($user)
+            ->get(route('bills.index'))
+            ->assertSee(route('bills.show', $bill));
+    }
+}

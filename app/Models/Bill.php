@@ -128,6 +128,14 @@ class Bill extends Model
     }
 
     /**
+     * Only active bills that are due or overdue can be marked paid.
+     */
+    public function canBeMarkedPaid(): bool
+    {
+        return in_array($this->status(), ['due', 'overdue']);
+    }
+
+    /**
      * Record a payment of the bill's amount for its next due period.
      */
     public function markPaid(?CarbonImmutable $paidOn = null): Payment

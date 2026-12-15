@@ -73,6 +73,20 @@ class BillListTest extends TestCase
         $this->assertSame(1, $bill->payments()->count());
     }
 
+    public function test_inactive_bills_cannot_be_marked_paid(): void
+    {
+        $user = User::factory()->create();
+        $bill = Bill::factory()->for($user)->inactive()->create();
+
+        $this->actingAs($user);
+
+        Livewire::test(BillList::class)
+            ->assertDontSee('Mark paid')
+            ->call('markPaid', $bill->id);
+
+        $this->assertSame(0, $bill->payments()->count());
+    }
+
     public function test_users_cannot_mark_another_users_bill_paid(): void
     {
         $bill = Bill::factory()->create();

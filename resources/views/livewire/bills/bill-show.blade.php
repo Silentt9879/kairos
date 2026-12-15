@@ -1,0 +1,96 @@
+<section class="w-full max-w-3xl">
+    <flux:link :href="route('bills.index')" variant="subtle" class="text-sm" wire:navigate>
+        &larr; {{ __('All bills') }}
+    </flux:link>
+
+    <div class="mt-2 mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-3">
+                <flux:heading size="xl" level="1">{{ $bill->name }}</flux:heading>
+                <x-bill-status :bill="$bill" />
+            </div>
+            <flux:subheading size="lg">{{ ucfirst($bill->category) }} · {{ ucfirst($bill->frequency) }}</flux:subheading>
+        </div>
+
+        <div class="flex gap-2">
+            @if ($bill->canBeMarkedPaid())
+                <flux:button variant="primary" icon="check" wire:click="markPaid({{ $bill->id }})">
+                    {{ __('Mark paid') }}
+                </flux:button>
+            @endif
+
+            <flux:button icon="pencil-square" :href="route('bills.edit', $bill)" wire:navigate>
+                {{ __('Edit') }}
+            </flux:button>
+        </div>
+    </div>
+
+    <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+            <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Amount') }}</dt>
+            <dd class="mt-1 font-medium text-zinc-800 dark:text-white"><x-money :amount="$bill->amount" /></dd>
+        </div>
+
+        <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+            <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Next due') }}</dt>
+            <dd class="mt-1 font-medium text-zinc-800 dark:text-white">
+                {{ $bill->is_active ? $bill->nextDueDate()->format('j M Y') : '—' }}
+            </dd>
+        </div>
+
+        <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+            <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Due') }}</dt>
+            <dd class="mt-1 font-medium text-zinc-800 dark:text-white">
+                @if ($bill->frequency === 'yearly')
+                    {{ __(':day :month every year', ['day' => $bill->due_day, 'month' => date('F', mktime(0, 0, 0, (int) $bill->due_month, 1))]) }}
+                @else
+                    {{ __('Day :day of every month', ['day' => $bill->due_day]) }}
+                @endif
+            </dd>
+        </div>
+
+        <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+            <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Reminder') }}</dt>
+            <dd class="mt-1 font-medium text-zinc-800 dark:text-white">
+                {{ trans_choice('{0} On the due day|{1} 1 day before|[2,*] :count days before', $bill->remind_days_before) }}
+            </dd>
+        </div>
+    </dl>
+
+    @if ($bill->notes)
+        <div class="mt-4 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+            <flux:text class="text-sm">{{ __('Notes') }}</flux:text>
+            <p class="mt-1 whitespace-pre-line text-zinc-800 dark:text-white">{{ $bill->notes }}</p>
+        </div>
+    @endif
+
+    <flux:heading size="lg" level="2" class="mt-10 mb-2">{{ __('Payment history') }}</flux:heading>
+
+    @if ($payments->isEmpty())
+        <flux:text>{{ __('No payments yet.') }}</flux:text>
+    @else
+        <flux:table>
+            <flux:table.columns>
+                <flux:table.column>{{ __('For') }}</flux:table.column>
+                <flux:table.column>{{ __('Paid on') }}</flux:table.column>
+                <flux:table.column align="end">{{ __('Amount') }}</flux:table.column>
+            </flux:table.columns>
+
+            <flux:table.rows>
+                @foreach ($payments as $payment)
+                    <flux:table.row :key="$payment->id">
+                        <flux:table.cell variant="strong">{{ $payment->period->format('F Y') }}</flux:table.cell>
+                        <flux:table.cell>{{ $payment->paid_on->format('j M Y') }}</flux:table.cell>
+                        <flux:table.cell align="end"><x-money :amount="$payment->amount" /></flux:table.cell>
+                    </flux:table.row>
+                @endforeach
+
+                <flux:table.row>
+                    <flux:table.cell variant="strong">{{ __('Total paid') }}</flux:table.cell>
+                    <flux:table.cell></flux:table.cell>
+                    <flux:table.cell align="end" variant="strong"><x-money :amount="$payments->sum('amount')" /></flux:table.cell>
+                </flux:table.row>
+            </flux:table.rows>
+        </flux:table>
+    @endif
+</section>
