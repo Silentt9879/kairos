@@ -5,9 +5,6 @@
 Kairos (καιρός) is the ancient Greek word for "the right moment". It's a small web app for
 keeping track of recurring bills and subscriptions: what's due, what's paid and what's overdue.
 
-I built it as a portfolio project to show how I work with Laravel: plain MVC, a relational
-database, clear business rules and feature tests.
-
 ## Features
 
 - Sign up and sign in, with email verification, password reset, two-factor authentication and
@@ -47,7 +44,7 @@ The rules live in [`app/Models/Bill.php`](app/Models/Bill.php):
 
 ## Running it locally
 
-You need PHP 8.4, Composer, Node.js and MariaDB or MySQL. I develop on Windows.
+You need PHP 8.4, Composer, Node.js and MariaDB or MySQL.
 
 1. Create a database and a database user for the app.
 2. Install the app:
