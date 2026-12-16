@@ -10,6 +10,14 @@
         </flux:button>
     </div>
 
+    @if (auth()->user()->is_demo)
+        <flux:callout icon="information-circle" :heading="__('This is your own demo account')">
+            <flux:callout.text>
+                {{ __('The bills are made up, so change or delete anything you like. The account is deleted after a day. If a page asks for your password, it is "password".') }}
+            </flux:callout.text>
+        </flux:callout>
+    @endif
+
     @unless ($hasBills)
         <div class="rounded-xl border border-dashed border-zinc-300 p-10 text-center dark:border-zinc-600">
             <flux:heading>{{ __('No bills yet') }}</flux:heading>

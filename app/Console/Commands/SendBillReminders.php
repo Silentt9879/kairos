@@ -21,7 +21,11 @@ class SendBillReminders extends Command
         $sent = 0;
 
         // lazy() loads the bills in chunks of 1,000 instead of all at once.
-        $bills = Bill::where('is_active', true)->with(['user', 'latestPayment'])->lazy();
+        // Demo accounts have made-up email addresses, so they get no reminders.
+        $bills = Bill::where('is_active', true)
+            ->whereRelation('user', 'is_demo', false)
+            ->with(['user', 'latestPayment'])
+            ->lazy();
 
         foreach ($bills as $bill) {
             if (! $bill->needsReminder()) {

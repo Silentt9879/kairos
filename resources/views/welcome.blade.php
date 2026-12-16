@@ -31,7 +31,14 @@
                             @auth
                                 <flux:button variant="primary" :href="route('dashboard')">{{ __('Go to dashboard') }}</flux:button>
                             @else
-                                <flux:button variant="primary" :href="route('register')">{{ __('Create an account') }}</flux:button>
+                                <form method="POST" action="{{ route('demo.store') }}" class="flex flex-wrap gap-3">
+                                    @csrf
+                                    <flux:button variant="primary" type="submit">{{ __('Try the demo') }}</flux:button>
+                                    <flux:button :href="route('register')">{{ __('Create an account') }}</flux:button>
+                                </form>
+                                <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-300">
+                                    {{ __('The demo needs no sign-up. You get your own copy with example bills, deleted after a day.') }}
+                                </p>
                             @endauth
                         </div>
                     </div>

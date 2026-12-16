@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DemoController;
 use App\Livewire\Bills\BillForm;
 use App\Livewire\Bills\BillList;
 use App\Livewire\Bills\BillShow;
@@ -7,6 +8,9 @@ use App\Livewire\Dashboard;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+
+// Each click makes a new account, so limit it to 10 a minute per visitor.
+Route::post('demo', [DemoController::class, 'store'])->middleware(['guest', 'throttle:10,1'])->name('demo.store');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('dashboard', Dashboard::class)->name('dashboard');

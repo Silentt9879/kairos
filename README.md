@@ -31,6 +31,8 @@ keeping track of recurring bills and subscriptions: what's due, what's paid and 
 - A REST API with Sanctum tokens to list bills, add a bill and mark a bill paid, with tokens
   created and deleted on a settings page
 - Users can only see, change and delete their own bills (a Laravel policy)
+- A **Try the demo** button that gives each visitor their own account with example bills, deleted
+  after a day by Laravel's `model:prune`
 
 ## How due dates work
 
@@ -82,8 +84,9 @@ You need PHP 8.4, Composer, Node.js and MariaDB or MySQL.
 5. Open http://localhost:8000 and register an account. Emails, such as the verification link,
    are written to `storage/logs/laravel.log`.
 
-To try it with sample data instead, run `php artisan db:seed` on an empty database and sign in
-as `test@example.com` with the password `password`.
+To try it with sample data, click **Try the demo** on the home page. For a local account that
+isn't deleted, run `php artisan db:seed` and sign in as `test@example.com` with the password
+`password`. Don't seed a live site, because everyone can read that password here.
 
 ### Reminder emails
 
