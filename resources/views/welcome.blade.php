@@ -6,7 +6,10 @@
     <body class="min-h-screen bg-white text-zinc-800 antialiased dark:bg-zinc-800 dark:text-white">
         <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-6">
             <header class="flex h-20 items-center justify-between">
-                <span class="text-xl font-semibold">{{ config('app.name') }}</span>
+                <span class="flex items-center gap-2 text-xl font-semibold">
+                    <x-app-logo-icon class="size-7" />
+                    {{ config('app.name') }}
+                </span>
 
                 @guest
                     <flux:button variant="ghost" inset="right" :href="route('login')">{{ __('Log in') }}</flux:button>
