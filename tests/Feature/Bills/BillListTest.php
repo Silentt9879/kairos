@@ -45,6 +45,50 @@ class BillListTest extends TestCase
             ->assertSeeInOrder(['Electricity', 'Water', 'Old gym']);
     }
 
+    public function test_bills_can_be_searched_and_filtered(): void
+    {
+        $this->travelTo('2026-03-10');
+        $user = User::factory()->create();
+        Bill::factory()->for($user)->create(['name' => 'Electricity', 'category' => 'utilities', 'due_day' => 15]);
+        Bill::factory()->for($user)->create(['name' => 'Water', 'category' => 'utilities', 'due_day' => 20])->markPaid();
+        Bill::factory()->for($user)->create(['name' => 'Home internet', 'category' => 'internet', 'due_day' => 20]);
+
+        $this->actingAs($user);
+
+        Livewire::test(BillList::class)
+            ->set('search', 'ELEC')
+            ->assertSee('Electricity')
+            ->assertDontSee('Water')
+            ->assertDontSee('Home internet')
+            ->set('search', '')
+            ->set('category', 'utilities')
+            ->assertSee(['Electricity', 'Water'])
+            ->assertDontSee('Home internet')
+            ->set('status', 'paid')
+            ->assertSee('Water')
+            ->assertDontSee('Electricity')
+            ->set('status', 'overdue')
+            ->assertSee('No bills match your filters')
+            ->call('clearFilters')
+            ->assertSee(['Electricity', 'Water', 'Home internet']);
+    }
+
+    public function test_it_shows_the_average_monthly_cost_of_the_bills_in_the_list(): void
+    {
+        $user = User::factory()->create();
+        Bill::factory()->for($user)->create(['category' => 'internet', 'amount' => 100]);
+        Bill::factory()->for($user)->yearly(dueMonth: 6)->create(['category' => 'insurance', 'amount' => 600]);
+        Bill::factory()->for($user)->inactive()->create(['category' => 'other', 'amount' => 999]);
+
+        $this->actingAs($user);
+
+        // 100 + 600 / 12, and nothing for the inactive bill.
+        Livewire::test(BillList::class)
+            ->assertViewHas('monthlyCost', 150.0)
+            ->set('category', 'insurance')
+            ->assertViewHas('monthlyCost', 50.0);
+    }
+
     public function test_an_empty_list_shows_a_message(): void
     {
         $this->actingAs(User::factory()->create())

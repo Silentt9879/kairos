@@ -38,6 +38,9 @@ class Bill extends Model
 
     public const FREQUENCIES = ['monthly', 'yearly'];
 
+    /** Worked out by status(), not stored in the database. */
+    public const STATUSES = ['overdue', 'due', 'paid', 'inactive'];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -139,6 +142,18 @@ class Bill extends Model
         }
 
         return 'due';
+    }
+
+    /**
+     * What the bill costs per month on average: a yearly bill is spread over 12 months.
+     */
+    public function monthlyCost(): float
+    {
+        if (! $this->is_active) {
+            return 0.0;
+        }
+
+        return $this->frequency === 'yearly' ? (float) $this->amount / 12 : (float) $this->amount;
     }
 
     /**
