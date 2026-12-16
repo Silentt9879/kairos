@@ -74,6 +74,7 @@
                 <flux:table.column>{{ __('For') }}</flux:table.column>
                 <flux:table.column>{{ __('Paid on') }}</flux:table.column>
                 <flux:table.column align="end">{{ __('Amount') }}</flux:table.column>
+                <flux:table.column><span class="sr-only">{{ __('Actions') }}</span></flux:table.column>
             </flux:table.columns>
 
             <flux:table.rows>
@@ -82,6 +83,20 @@
                         <flux:table.cell variant="strong">{{ $payment->period->format('F Y') }}</flux:table.cell>
                         <flux:table.cell>{{ $payment->paid_on->format('j M Y') }}</flux:table.cell>
                         <flux:table.cell align="end"><x-money :amount="$payment->amount" /></flux:table.cell>
+                        <flux:table.cell align="end">
+                            {{-- Payments are listed newest first, and only the latest one can be undone. --}}
+                            @if ($loop->first)
+                                <flux:button
+                                    size="sm"
+                                    variant="ghost"
+                                    icon="arrow-uturn-left"
+                                    wire:click="undoPayment({{ $payment->id }})"
+                                    wire:confirm="{{ __('Undo the payment for :period? That bill will be unpaid again.', ['period' => $payment->period->format('F Y')]) }}"
+                                >
+                                    {{ __('Undo') }}
+                                </flux:button>
+                            @endif
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforeach
 
@@ -89,6 +104,7 @@
                     <flux:table.cell variant="strong">{{ __('Total paid') }}</flux:table.cell>
                     <flux:table.cell></flux:table.cell>
                     <flux:table.cell align="end" variant="strong"><x-money :amount="$payments->sum('amount')" /></flux:table.cell>
+                    <flux:table.cell></flux:table.cell>
                 </flux:table.row>
             </flux:table.rows>
         </flux:table>

@@ -74,6 +74,64 @@ class BillShowTest extends TestCase
         $this->assertSame(1, $bill->payments()->count());
     }
 
+    public function test_the_latest_payment_can_be_undone(): void
+    {
+        $this->travelTo('2026-04-10');
+        $user = User::factory()->create();
+        $bill = Bill::factory()->for($user)->create(['due_day' => 15]);
+        $march = Payment::factory()->for($bill)->create(['period' => '2026-03-01']);
+        $april = Payment::factory()->for($bill)->create(['period' => '2026-04-01']);
+
+        $this->actingAs($user);
+
+        Livewire::test(BillShow::class, ['bill' => $bill])
+            ->assertDontSee('Mark paid')
+            ->assertSeeHtml("undoPayment({$april->id})")
+            ->assertDontSeeHtml("undoPayment({$march->id})")
+            ->call('undoPayment', $april->id)
+            ->assertDontSee('April 2026')
+            ->assertSee('15 Apr 2026') // April is the next due date again
+            ->assertSee('Mark paid');
+
+        $this->assertModelMissing($april);
+        $this->assertModelExists($march);
+        $this->assertSame('due', $bill->refresh()->status());
+    }
+
+    public function test_undoing_twice_or_undoing_an_older_payment_changes_nothing(): void
+    {
+        $user = User::factory()->create();
+        $bill = Bill::factory()->for($user)->create();
+        $february = Payment::factory()->for($bill)->create(['period' => '2026-02-01']);
+        $march = Payment::factory()->for($bill)->create(['period' => '2026-03-01']);
+        $april = Payment::factory()->for($bill)->create(['period' => '2026-04-01']);
+
+        $this->actingAs($user);
+
+        Livewire::test(BillShow::class, ['bill' => $bill])
+            ->call('undoPayment', $february->id)
+            ->call('undoPayment', $april->id)
+            ->call('undoPayment', $april->id);
+
+        $this->assertModelMissing($april);
+        $this->assertModelExists($march);
+        $this->assertModelExists($february);
+    }
+
+    public function test_users_cannot_undo_a_payment_on_another_users_bill(): void
+    {
+        $bill = Bill::factory()->create();
+        $payment = Payment::factory()->for($bill)->create();
+
+        $this->actingAs($bill->user);
+        $page = Livewire::test(BillShow::class, ['bill' => $bill]);
+
+        $this->actingAs(User::factory()->create());
+        $page->call('undoPayment', $payment->id)->assertForbidden();
+
+        $this->assertModelExists($payment);
+    }
+
     public function test_users_cannot_view_another_users_bill(): void
     {
         $bill = Bill::factory()->create();

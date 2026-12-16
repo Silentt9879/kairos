@@ -167,6 +167,20 @@ class Bill extends Model
     }
 
     /**
+     * Delete the latest payment, so the period it covered is due again.
+     *
+     * Only the latest one can be undone: nextDueDate() counts from it, so removing
+     * an older payment would leave a gap that never shows as due.
+     */
+    public function undoLatestPayment(): void
+    {
+        $this->latestPayment?->delete();
+
+        // Forget the deleted payment, so nextDueDate() and status() look up the one before it.
+        $this->unsetRelation('latestPayment');
+    }
+
+    /**
      * A reminder goes out once per period, from remind_days_before days
      * before the due date. If that day was missed, it goes out late.
      */

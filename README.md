@@ -13,7 +13,8 @@ keeping track of recurring bills and subscriptions: what's due, what's paid and 
   tracking it
 - A bills list sorted by next due date (inactive bills last), with a paid, due or overdue
   status and a one-click **Mark paid** button
-- A page for each bill with its payment history and the total paid
+- A page for each bill with its payment history and the total paid, where the latest payment
+  can be undone if it was recorded by mistake
 - A dashboard with this month's total, how much is paid and left to pay, overdue bills, bills
   due in the next 7 days and a 6-month chart of payments
 - Reminder emails from a daily scheduled command, a chosen number of days before each bill is
@@ -29,6 +30,8 @@ The rules live in [`app/Models/Bill.php`](app/Models/Bill.php):
 - A new bill starts from the first due date on or after the day it was added.
 - After a payment, the next due date is in the period after the last paid one, so a missed
   bill stays overdue until it's paid.
+- Only the latest payment can be undone, because the next due date is counted from it. Its
+  period is then due again.
 - A due day past the end of a month falls on the month's last day: the 31st becomes 28 February.
 - Each bill can have only one payment per period, enforced by a unique index in the database.
 
