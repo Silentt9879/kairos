@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 #[Title('Profile settings')]
 class Profile extends Component
@@ -66,7 +67,15 @@ class Profile extends Component
             return;
         }
 
-        $user->sendEmailVerificationNotification();
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (TransportExceptionInterface $e) {
+            report($e);
+
+            Flux::toast(variant: 'danger', text: __('We could not send the email. Please try again in a few minutes.'));
+
+            return;
+        }
 
         Flux::toast(text: __('A new verification link has been sent to your email address.'));
     }

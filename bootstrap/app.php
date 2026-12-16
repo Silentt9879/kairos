@@ -3,7 +3,9 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -21,4 +23,19 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // An email could not be sent, e.g. because Brevo is down or the daily limit is reached.
+        // Say so on the page, instead of showing the "Something went wrong" page. It's still logged.
+        $exceptions->render(function (TransportExceptionInterface $e, Request $request): RedirectResponse {
+            // The account is saved before its email is sent, so signing up again would not work.
+            if ($request->routeIs('register.store')) {
+                return redirect()->route('login')
+                    ->withInput($request->only('email'))
+                    ->with('warning', __('Your account was created, but we could not send the verification email. Log in and click "Resend verification email" to try again.'));
+            }
+
+            return back()
+                ->withInput($request->only('email'))
+                ->with('warning', __('We could not send the email. Please try again in a few minutes.'));
+        });
     })->create();

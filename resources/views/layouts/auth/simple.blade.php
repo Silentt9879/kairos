@@ -13,6 +13,13 @@
                     <span class="sr-only">{{ config('app.name', 'Laravel') }}</span>
                 </a>
                 <div class="flex flex-col gap-6">
+                    {{-- Set in bootstrap/app.php when an email could not be sent. --}}
+                    @if (session('warning'))
+                        <flux:callout variant="warning" icon="exclamation-triangle" role="alert">
+                            <flux:callout.text>{{ session('warning') }}</flux:callout.text>
+                        </flux:callout>
+                    @endif
+
                     {{ $slot }}
                 </div>
             </div>
