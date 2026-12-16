@@ -23,18 +23,17 @@
                 {{ __('Edit') }}
             </flux:button>
 
-            <flux:button
-                variant="ghost"
-                icon="trash"
-                wire:click="deleteBill"
-                wire:confirm="{{ __('Delete :name and its payment history? This cannot be undone. To keep the history, edit the bill and make it inactive instead.', ['name' => $bill->name]) }}"
-            >
-                {{ __('Delete') }}
-            </flux:button>
+            <flux:modal.trigger name="delete-bill">
+                <flux:button variant="ghost" icon="trash">{{ __('Delete') }}</flux:button>
+            </flux:modal.trigger>
         </div>
     </div>
 
-    <flux:modal name="record-payment" class="w-full max-w-md">
+    <x-confirm-dialog name="delete-bill" :heading="__('Delete :name?', ['name' => $bill->name])" action="deleteBill" :button="__('Delete bill')">
+        {{ __('This deletes the bill and its payment history, and cannot be undone. To keep the history, edit the bill and make it inactive instead.') }}
+    </x-confirm-dialog>
+
+    <flux:modal name="record-payment" class="w-[calc(100%-2rem)] max-w-md">
         <form wire:submit="recordPayment" class="space-y-6">
             <div>
                 <flux:heading size="lg">{{ __('Mark :name paid', ['name' => $bill->name]) }}</flux:heading>
@@ -117,15 +116,9 @@
                         <flux:table.cell align="end">
                             {{-- Payments are listed newest first, and only the latest one can be undone. --}}
                             @if ($loop->first)
-                                <flux:button
-                                    size="sm"
-                                    variant="ghost"
-                                    icon="arrow-uturn-left"
-                                    wire:click="undoPayment({{ $payment->id }})"
-                                    wire:confirm="{{ __('Undo the payment for :period? That bill will be unpaid again.', ['period' => $payment->period->format('F Y')]) }}"
-                                >
-                                    {{ __('Undo') }}
-                                </flux:button>
+                                <flux:modal.trigger name="undo-payment">
+                                    <flux:button size="sm" variant="ghost" icon="arrow-uturn-left">{{ __('Undo') }}</flux:button>
+                                </flux:modal.trigger>
                             @endif
                         </flux:table.cell>
                     </flux:table.row>
@@ -139,5 +132,10 @@
                 </flux:table.row>
             </flux:table.rows>
         </flux:table>
+
+        @php($latest = $payments->first())
+        <x-confirm-dialog name="undo-payment" :heading="__('Undo the payment for :period?', ['period' => $latest->period->format('F Y')])" action="undoPayment({{ $latest->id }})" :button="__('Undo payment')" variant="primary">
+            {{ __(':name will be unpaid for that period again.', ['name' => $bill->name]) }}
+        </x-confirm-dialog>
     @endif
 </section>

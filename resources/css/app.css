@@ -26,6 +26,34 @@
     --color-accent: var(--color-neutral-800);
     --color-accent-content: var(--color-neutral-800);
     --color-accent-foreground: var(--color-white);
+
+    /* Use these as motion-safe:animate-..., so they stay off for people who ask for less motion. */
+    --animate-fade: fade 250ms ease-out;
+    --animate-appear: appear 400ms ease-out backwards;
+    --animate-next-due: appear 400ms ease-out backwards, glow 1400ms ease-out 3;
+    --animate-grow-up: grow-up 700ms ease-out backwards;
+    --animate-grow-right: grow-right 700ms ease-out backwards;
+
+    @keyframes fade {
+        from { opacity: 0; }
+    }
+
+    @keyframes appear {
+        from { opacity: 0; transform: translateY(0.5rem); }
+    }
+
+    @keyframes glow {
+        from { outline: 0 solid var(--color-amber-400); }
+        to { outline: 0.75rem solid transparent; }
+    }
+
+    @keyframes grow-up {
+        from { height: 0; }
+    }
+
+    @keyframes grow-right {
+        from { width: 0; }
+    }
 }
 
 @layer theme {
@@ -53,6 +81,16 @@
 
 [data-flux-label] {
     @apply  !mb-0 !leading-tight;
+}
+
+/* Darken the page behind a dialog, so the dialog stands out in dark mode too. */
+[data-flux-modal] > dialog::backdrop {
+    @apply bg-black/40 dark:bg-black/60;
+}
+
+/* Buttons give a little when pressed. */
+[data-flux-button] {
+    @apply motion-safe:transition-transform motion-safe:active:scale-95;
 }
 
 input:focus[data-flux-control],

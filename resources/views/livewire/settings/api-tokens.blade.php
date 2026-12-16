@@ -35,14 +35,13 @@
                             </flux:text>
                         </div>
 
-                        <flux:button
-                            size="sm"
-                            variant="danger"
-                            wire:click="deleteToken({{ $token->id }})"
-                            wire:confirm="{{ __('Delete this token? Apps using it will stop working.') }}"
-                        >
-                            {{ __('Delete') }}
-                        </flux:button>
+                        <flux:modal.trigger :name="'delete-token-'.$token->id">
+                            <flux:button size="sm" variant="danger">{{ __('Delete') }}</flux:button>
+                        </flux:modal.trigger>
+
+                        <x-confirm-dialog :name="'delete-token-'.$token->id" :heading="__('Delete the token :name?', ['name' => $token->name])" action="deleteToken({{ $token->id }})" :button="__('Delete token')">
+                            {{ __('Apps using it will stop working. This cannot be undone.') }}
+                        </x-confirm-dialog>
                     </div>
                 @endforeach
             </div>

@@ -62,7 +62,7 @@
 
             <flux:table.rows>
                 @foreach ($bills as $bill)
-                    <flux:table.row :key="$bill->id">
+                    <flux:table.row :key="$bill->id" class="transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">
                         <flux:table.cell>
                             <flux:link class="-my-1 inline-block py-1" :href="route('bills.show', $bill)" variant="ghost" :accent="false" wire:navigate>
                                 {{ $bill->name }}

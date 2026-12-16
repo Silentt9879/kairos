@@ -60,7 +60,7 @@
                     <div class="flex h-32 lg:h-56 gap-2 border-b border-zinc-200 dark:border-zinc-700">
                         @foreach ($spending as $month)
                             <flux:tooltip :content="$month['month']->format('F Y').': RM '.number_format($month['total'], 2)" class="flex h-full flex-1 items-end justify-center">
-                                <div class="relative w-6 rounded-t bg-accent" style="height: {{ round($month['total'] / $highest * 100, 1) }}%">
+                                <div class="relative w-6 rounded-t bg-accent motion-safe:animate-grow-up motion-safe:transition-[height] motion-safe:duration-500" style="height: {{ round($month['total'] / $highest * 100, 1) }}%; animation-delay: {{ $loop->index * 60 }}ms">
                                     @if ($month['total'] > 0)
                                         {{-- Rounded to fit on a phone; the tooltip has the exact amount. --}}
                                         <span class="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 text-xs font-medium text-zinc-800 dark:text-white">
@@ -113,7 +113,7 @@
                                 <span>{{ ucfirst($category) }}</span>
                                 <span class="font-medium"><x-money :amount="$total" /></span>
                             </div>
-                            <div class="mt-1 h-2 rounded-r bg-accent" style="width: {{ round($total / $categories->max() * 100, 1) }}%" aria-hidden="true"></div>
+                            <div class="mt-1 h-2 rounded-r bg-accent motion-safe:animate-grow-right motion-safe:transition-[width] motion-safe:duration-500" style="width: {{ round($total / $categories->max() * 100, 1) }}%; animation-delay: {{ $loop->index * 60 }}ms" aria-hidden="true"></div>
                         </li>
                     @endforeach
                 </ul>
