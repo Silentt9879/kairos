@@ -1,9 +1,17 @@
 # Kairos
 
+[![tests](https://github.com/Silentt9879/kairos/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Silentt9879/kairos/actions/workflows/tests.yml)
+
 *Pay every bill at the right moment.*
 
 Kairos (καιρός) is the ancient Greek word for "the right moment". It's a small web app for
 keeping track of recurring bills and subscriptions: what's due, what's paid and what's overdue.
+
+| Home page | Dashboard |
+| --- | --- |
+| ![Home page with an example month of bills](docs/screenshots/home.png) | ![Dashboard with this month's totals, overdue and upcoming bills and a spending chart](docs/screenshots/dashboard.png) |
+| **Bills** | **Payment history** |
+| ![Bills list with due dates and paid, due and overdue statuses](docs/screenshots/bills.png) | ![A bill's page with its payment history and an Undo button](docs/screenshots/bill.png) |
 
 ## Features
 
