@@ -12,7 +12,7 @@
             <flux:subheading size="lg">{{ ucfirst($bill->category) }} · {{ ucfirst($bill->frequency) }}</flux:subheading>
         </div>
 
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
             @if ($bill->canBeMarkedPaid())
                 <flux:button variant="primary" icon="check" wire:click="markPaid({{ $bill->id }})">
                     {{ __('Mark paid') }}
@@ -21,6 +21,15 @@
 
             <flux:button icon="pencil-square" :href="route('bills.edit', $bill)" wire:navigate>
                 {{ __('Edit') }}
+            </flux:button>
+
+            <flux:button
+                variant="ghost"
+                icon="trash"
+                wire:click="deleteBill"
+                wire:confirm="{{ __('Delete :name and its payment history? This cannot be undone. To keep the history, edit the bill and make it inactive instead.', ['name' => $bill->name]) }}"
+            >
+                {{ __('Delete') }}
             </flux:button>
         </div>
     </div>

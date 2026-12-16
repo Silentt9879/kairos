@@ -22,4 +22,12 @@ class BillPolicy
     {
         return $bill->user_id === $user->id;
     }
+
+    /**
+     * Users can only delete their own bills.
+     */
+    public function delete(User $user, Bill $bill): bool
+    {
+        return $bill->user_id === $user->id;
+    }
 }

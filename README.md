@@ -17,8 +17,8 @@ keeping track of recurring bills and subscriptions: what's due, what's paid and 
 
 - Sign up and sign in, with email verification, password reset, two-factor authentication and
   passkeys (from the Laravel Livewire starter kit)
-- Add and edit monthly or yearly bills in eight categories, or mark a bill inactive to stop
-  tracking it
+- Add, edit and delete monthly or yearly bills in eight categories, or mark a bill inactive to
+  stop tracking it and keep its payment history
 - A bills list sorted by next due date (inactive bills last), with a paid, due or overdue
   status and a one-click **Mark paid** button
 - A page for each bill with its payment history and the total paid, where the latest payment
@@ -29,7 +29,7 @@ keeping track of recurring bills and subscriptions: what's due, what's paid and 
   due, and only one per bill per period
 - A REST API with Sanctum tokens to list bills, add a bill and mark a bill paid, with tokens
   created and deleted on a settings page
-- Users can only see and change their own bills (a Laravel policy)
+- Users can only see, change and delete their own bills (a Laravel policy)
 
 ## How due dates work
 

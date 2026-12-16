@@ -43,6 +43,20 @@ class BillShow extends Component
         Flux::toast(text: __('Payment for :period undone.', ['period' => $payment->period->format('F Y')]));
     }
 
+    /**
+     * Delete the bill. The database deletes its payments too (cascadeOnDelete in the payments migration).
+     */
+    public function deleteBill(): void
+    {
+        $this->authorize('delete', $this->bill);
+
+        $this->bill->delete();
+
+        Flux::toast(text: __(':name deleted.', ['name' => $this->bill->name]));
+
+        $this->redirectRoute('bills.index', navigate: true);
+    }
+
     public function render(): View
     {
         return view('livewire.bills.bill-show', [

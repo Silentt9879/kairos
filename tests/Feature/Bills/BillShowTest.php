@@ -132,6 +132,39 @@ class BillShowTest extends TestCase
         $this->assertModelExists($payment);
     }
 
+    public function test_a_bill_can_be_deleted_with_its_payments(): void
+    {
+        $user = User::factory()->create();
+        $bill = Bill::factory()->for($user)->create();
+        $payment = Payment::factory()->for($bill)->create();
+        $otherBill = Bill::factory()->for($user)->create();
+        $otherPayment = Payment::factory()->for($otherBill)->create();
+
+        $this->actingAs($user);
+
+        Livewire::test(BillShow::class, ['bill' => $bill])
+            ->call('deleteBill')
+            ->assertRedirect(route('bills.index'));
+
+        $this->assertModelMissing($bill);
+        $this->assertModelMissing($payment);
+        $this->assertModelExists($otherBill);
+        $this->assertModelExists($otherPayment);
+    }
+
+    public function test_users_cannot_delete_another_users_bill(): void
+    {
+        $bill = Bill::factory()->create();
+
+        $this->actingAs($bill->user);
+        $page = Livewire::test(BillShow::class, ['bill' => $bill]);
+
+        $this->actingAs(User::factory()->create());
+        $page->call('deleteBill')->assertForbidden();
+
+        $this->assertModelExists($bill);
+    }
+
     public function test_users_cannot_view_another_users_bill(): void
     {
         $bill = Bill::factory()->create();
