@@ -1,5 +1,5 @@
 <section class="w-full max-w-3xl">
-    <flux:link :href="route('bills.index')" variant="subtle" class="text-sm" wire:navigate>
+    <flux:link :href="route('bills.index')" variant="subtle" class="-my-1 inline-block py-1 text-sm" wire:navigate>
         &larr; {{ __('All bills') }}
     </flux:link>
 
@@ -53,7 +53,7 @@
         </form>
     </flux:modal>
 
-    <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
             <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Amount') }}</dt>
             <dd class="mt-1 font-medium text-zinc-800 dark:text-white"><x-money :amount="$bill->amount" /></dd>
@@ -100,7 +100,7 @@
         <flux:table>
             <flux:table.columns>
                 <flux:table.column>{{ __('For') }}</flux:table.column>
-                <flux:table.column>{{ __('Paid on') }}</flux:table.column>
+                <flux:table.column class="max-sm:hidden">{{ __('Paid on') }}</flux:table.column>
                 <flux:table.column align="end">{{ __('Amount') }}</flux:table.column>
                 <flux:table.column><span class="sr-only">{{ __('Actions') }}</span></flux:table.column>
             </flux:table.columns>
@@ -108,8 +108,11 @@
             <flux:table.rows>
                 @foreach ($payments as $payment)
                     <flux:table.row :key="$payment->id">
-                        <flux:table.cell variant="strong">{{ $payment->period->format('F Y') }}</flux:table.cell>
-                        <flux:table.cell>{{ $payment->paid_on->format('j M Y') }}</flux:table.cell>
+                        <flux:table.cell variant="strong">
+                            {{ $payment->period->format('F Y') }}
+                            <flux:text class="text-xs sm:hidden">{{ __('Paid :date', ['date' => $payment->paid_on->format('j M Y')]) }}</flux:text>
+                        </flux:table.cell>
+                        <flux:table.cell class="max-sm:hidden">{{ $payment->paid_on->format('j M Y') }}</flux:table.cell>
                         <flux:table.cell align="end"><x-money :amount="$payment->amount" /></flux:table.cell>
                         <flux:table.cell align="end">
                             {{-- Payments are listed newest first, and only the latest one can be undone. --}}
@@ -130,7 +133,7 @@
 
                 <flux:table.row>
                     <flux:table.cell variant="strong">{{ __('Total paid') }}</flux:table.cell>
-                    <flux:table.cell></flux:table.cell>
+                    <flux:table.cell class="max-sm:hidden"></flux:table.cell>
                     <flux:table.cell align="end" variant="strong"><x-money :amount="$payments->sum('amount')" /></flux:table.cell>
                     <flux:table.cell></flux:table.cell>
                 </flux:table.row>

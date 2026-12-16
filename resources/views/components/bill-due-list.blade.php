@@ -22,13 +22,13 @@
             @foreach ($bills as $bill)
                 <div class="flex items-center justify-between gap-4 py-3">
                     <div class="min-w-0">
-                        <flux:link :href="route('bills.show', $bill)" variant="ghost" :accent="false" wire:navigate>
+                        <flux:link class="-my-1 inline-block py-1" :href="route('bills.show', $bill)" variant="ghost" :accent="false" wire:navigate>
                             {{ $bill->name }}
                         </flux:link>
-                        <flux:text class="text-xs">{{ __('Due :date', ['date' => $bill->nextDueDate()->format('j M Y')]) }}</flux:text>
+                        <flux:text class="text-xs text-zinc-600 dark:text-zinc-300">{{ __('Due :date', ['date' => $bill->nextDueDate()->format('j M Y')]) }}</flux:text>
                     </div>
 
-                    <div class="flex shrink-0 items-center gap-3">
+                    <div class="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                         <span class="text-sm font-medium text-zinc-800 dark:text-white"><x-money :amount="$bill->amount" /></span>
 
                         @if ($bill->canBeMarkedPaid())

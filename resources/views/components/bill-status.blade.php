@@ -5,7 +5,7 @@
 
     $color = match ($status) {
         'paid' => 'green',
-        'due' => 'amber',
+        'due' => 'yellow',
         'overdue' => 'red',
         default => 'zinc',
     };

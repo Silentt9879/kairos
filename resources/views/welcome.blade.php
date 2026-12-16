@@ -52,7 +52,7 @@
                         <ul class="space-y-3">
                             @foreach ([
                                 ['name' => __('Water'), 'due' => now()->subDays(2), 'color' => 'red', 'status' => __('Overdue')],
-                                ['name' => __('Music streaming'), 'due' => now()->addDays(3), 'color' => 'amber', 'status' => __('Due')],
+                                ['name' => __('Music streaming'), 'due' => now()->addDays(3), 'color' => 'yellow', 'status' => __('Due')],
                                 ['name' => __('Car insurance'), 'due' => now()->addMonths(8), 'color' => 'green', 'status' => __('Paid')],
                             ] as $bill)
                                 <li class="flex items-center justify-between gap-4">

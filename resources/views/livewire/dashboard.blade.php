@@ -26,15 +26,15 @@
     @endunless
 
     {{-- This month --}}
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
         @foreach ([
             __('Due this month') => $paidThisMonth + $leftThisMonth,
             __('Paid') => $paidThisMonth,
             __('Left to pay') => $leftThisMonth,
         ] as $label => $amount)
-            <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+            <div @class(['rounded-xl border border-zinc-200 p-4 dark:border-zinc-700', 'max-sm:col-span-2' => $loop->first])>
                 <flux:text>{{ $label }}</flux:text>
-                <div class="mt-1 text-2xl font-semibold text-zinc-800 dark:text-white"><x-money :amount="$amount" /></div>
+                <div class="mt-1 text-xl font-semibold text-zinc-800 sm:text-2xl dark:text-white"><x-money :amount="$amount" /></div>
             </div>
         @endforeach
     </div>
@@ -79,19 +79,22 @@
                     </div>
                 </div>
 
-                <table class="sr-only">
-                    <caption>{{ __('Paid per month') }}</caption>
-                    <tr>
-                        <th scope="col">{{ __('Month') }}</th>
-                        <th scope="col">{{ __('Paid') }}</th>
-                    </tr>
-                    @foreach ($spending as $month)
+                {{-- sr-only goes on a wrapper: browsers ignore its 1px size on a <table>, which made the page scroll too far. --}}
+                <div class="sr-only">
+                    <table>
+                        <caption>{{ __('Paid per month') }}</caption>
                         <tr>
-                            <td>{{ $month['month']->format('F Y') }}</td>
-                            <td><x-money :amount="$month['total']" /></td>
+                            <th scope="col">{{ __('Month') }}</th>
+                            <th scope="col">{{ __('Paid') }}</th>
                         </tr>
-                    @endforeach
-                </table>
+                        @foreach ($spending as $month)
+                            <tr>
+                                <td>{{ $month['month']->format('F Y') }}</td>
+                                <td><x-money :amount="$month['total']" /></td>
+                            </tr>
+                        @endforeach
+                    </table>
+                </div>
             @endif
         </section>
 
