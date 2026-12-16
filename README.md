@@ -20,11 +20,12 @@ keeping track of recurring bills and subscriptions: what's due, what's paid and 
 - Add, edit and delete monthly or yearly bills in eight categories, or mark a bill inactive to
   stop tracking it and keep its payment history
 - A bills list sorted by next due date (inactive bills last), with a paid, due or overdue
-  status and a one-click **Mark paid** button
-- A page for each bill with its payment history and the total paid, where the latest payment
-  can be undone if it was recorded by mistake
+  status, a one-click **Mark paid** button, search, category and status filters, and the
+  average monthly cost
+- A page for each bill with its payment history and the total paid, where you can enter the
+  real amount and date of a payment, or undo the latest one if it was a mistake
 - A dashboard with this month's total, how much is paid and left to pay, overdue bills, bills
-  due in the next 7 days and a 6-month chart of payments
+  due in the next 7 days, and the last 6 months of payments per month and per category
 - Reminder emails from a daily scheduled command, a chosen number of days before each bill is
   due, and only one per bill per period
 - A REST API with Sanctum tokens to list bills, add a bill and mark a bill paid, with tokens
