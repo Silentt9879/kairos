@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\Settings\Profile;
+use App\Models\Bill;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Exceptions;
@@ -89,5 +90,24 @@ class EmailFailureTest extends TestCase
             ->assertDispatched('toast-show', slots: ['text' => 'We could not send the email. Please try again in a few minutes.']);
 
         Exceptions::assertReported(TransportException::class);
+    }
+
+    public function test_a_failed_reminder_does_not_stop_the_others_and_is_tried_again(): void
+    {
+        $this->travelTo('2026-03-08');
+        $bills = Bill::factory()->count(2)->create(['due_day' => 10, 'remind_days_before' => 3]);
+
+        $this->artisan('bills:send-reminders')
+            ->expectsOutput('Sent 0 reminders. 2 failed.')
+            ->assertFailed();
+
+        $this->assertTrue($bills->every(fn (Bill $bill) => $bill->refresh()->needsReminder()));
+        Exceptions::assertReportedCount(2);
+
+        config(['mail.default' => 'array']);
+
+        $this->artisan('bills:send-reminders')
+            ->expectsOutput('Sent 2 reminders.')
+            ->assertSuccessful();
     }
 }

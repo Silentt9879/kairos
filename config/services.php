@@ -18,6 +18,10 @@ return [
         'key' => env('BREVO_API_KEY'),
     ],
 
+    'reminders' => [
+        'token' => env('REMINDERS_TOKEN'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

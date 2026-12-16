@@ -1,0 +1,27 @@
+name: reminders
+
+# Sends the bill reminder emails on the live site, because its free hosting can't run
+# Laravel's scheduler. The site only answers if the token matches its own REMINDERS_TOKEN.
+on:
+  schedule:
+    - cron: '7 0 * * *' # 00:07 UTC is 08:07 in Malaysia. On the hour, GitHub is often late.
+  workflow_dispatch: # adds a "Run workflow" button on the Actions page
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # The site may be asleep, so wait up to 2 minutes for an answer and retry 3 times.
+      - name: Send the reminders
+        env:
+          REMINDERS_TOKEN: ${{ secrets.REMINDERS_TOKEN }}
+        run: |
+          curl --request POST https://kairosbills.up.railway.app/api/reminders \
+            --header "Accept: application/json" \
+            --header "Authorization: Bearer $REMINDERS_TOKEN" \
+            --silent --show-error --fail-with-body \
+            --max-time 120 --retry 3 --retry-delay 30

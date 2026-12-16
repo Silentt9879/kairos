@@ -99,6 +99,11 @@ started. It's scheduled for 08:00 every day: run `php artisan schedule:work` to 
 scheduler locally, or run the command yourself. The emails are written to
 `storage/logs/laravel.log`.
 
+The live site's free hosting can't run a scheduler, so a daily GitHub Actions job
+([`reminders.yml`](.github/workflows/reminders.yml)) calls `POST /api/reminders` instead, which runs
+the same command. The job and the site share a secret token, `REMINDERS_TOKEN`. If an email fails,
+the others are still sent, and the failed one is tried again on the next run.
+
 ## REST API
 
 Every request needs a token. Sign in, open **Settings > API tokens**, create a token and copy
@@ -169,6 +174,8 @@ composer test      # code style, static analysis and tests
 - [`app/Livewire/Dashboard.php`](app/Livewire/Dashboard.php): this month's totals and the chart data
 - [`app/Console/Commands/SendBillReminders.php`](app/Console/Commands/SendBillReminders.php) and
   [`app/Notifications/BillDueReminder.php`](app/Notifications/BillDueReminder.php): the reminder emails
+- [`app/Http/Controllers/Api/SendRemindersController.php`](app/Http/Controllers/Api/SendRemindersController.php):
+  the address the daily GitHub job calls
 - [`routes/api.php`](routes/api.php), [`app/Http/Controllers/Api`](app/Http/Controllers/Api),
   [`app/Http/Resources`](app/Http/Resources) and [`app/Http/Requests`](app/Http/Requests): the REST API
 - [`app/Livewire/Settings/ApiTokens.php`](app/Livewire/Settings/ApiTokens.php): creating and deleting API tokens

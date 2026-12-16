@@ -94,6 +94,16 @@ class ReminderTest extends TestCase
         Notification::assertNothingSent();
     }
 
+    public function test_unconfirmed_email_addresses_get_no_reminder(): void
+    {
+        $this->travelTo('2026-03-08');
+        Bill::factory()->for(User::factory()->unverified())->create(['due_day' => 10, 'remind_days_before' => 3]);
+
+        $this->artisan('bills:send-reminders');
+
+        Notification::assertNothingSent();
+    }
+
     public function test_a_missed_reminder_is_sent_late_as_an_overdue_reminder(): void
     {
         $this->travelTo('2026-03-01');
