@@ -27,6 +27,13 @@ class HomePageTest extends TestCase
             ->assertDontSee(route('register'));
     }
 
+    public function test_it_shows_an_example_reminder_email(): void
+    {
+        $this->travelTo('2026-03-13');
+
+        $this->get(route('home'))->assertSee('Reminder: Music streaming is due on 16 March 2026');
+    }
+
     public function test_the_example_month_shows_the_next_bill_to_pay(): void
     {
         $this->travelTo('2026-03-13');
