@@ -32,56 +32,81 @@
     </div>
 
     <div class="grid gap-4 lg:grid-cols-2">
-        <x-bill-due-list :heading="__('Overdue')" :bills="$overdueBills" :empty="__('Nothing overdue.')" />
+        <x-bill-due-list :heading="__('Overdue')" :bills="$overdueBills" :empty="__('Nothing overdue.')" urgent />
         <x-bill-due-list :heading="__('Due in the next 7 days')" :bills="$upcomingBills" :empty="__('Nothing due in the next 7 days.')" />
     </div>
 
-    {{-- Spending chart: one column per month, scaled to the highest month. --}}
-    <section class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-        <flux:heading size="lg" level="2">{{ __('Paid per month') }}</flux:heading>
-        <flux:text class="text-sm">{{ __('Last 6 months, by the month each payment covers') }}</flux:text>
+    <div class="grid gap-4 lg:grid-cols-2">
+        {{-- Spending chart: one column per month, scaled to the highest month. --}}
+        <section class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+            <flux:heading size="lg" level="2">{{ __('Paid per month') }}</flux:heading>
+            <flux:text class="text-sm">{{ __('Last 6 months in RM, by the month each payment covers') }}</flux:text>
 
-        @php($highest = $spending->max('total'))
+            @php($highest = $spending->max('total'))
 
-        @if ($highest == 0)
-            <flux:text class="mt-4">{{ __('No payments in the last 6 months.') }}</flux:text>
-        @else
-            {{-- The visual chart is hidden from screen readers; the table below has the same numbers. --}}
-            <div class="mt-4 pt-6" aria-hidden="true">
-                <div class="flex h-32 gap-2 border-b border-zinc-200 dark:border-zinc-700">
-                    @foreach ($spending as $month)
-                        <flux:tooltip :content="$month['month']->format('F Y').': RM '.number_format($month['total'], 2)" class="flex h-full flex-1 items-end justify-center">
-                            <div class="relative w-6 rounded-t bg-accent" style="height: {{ round($month['total'] / $highest * 100, 1) }}%">
-                                @if ($loop->last && $month['total'] > 0)
-                                    <span class="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap text-xs font-medium text-zinc-800 dark:text-white">
-                                        <x-money :amount="$month['total']" />
-                                    </span>
-                                @endif
-                            </div>
-                        </flux:tooltip>
-                    @endforeach
+            @if ($highest == 0)
+                <flux:text class="mt-4">{{ __('No payments in the last 6 months.') }}</flux:text>
+            @else
+                {{-- The visual chart is hidden from screen readers; the table below has the same numbers. --}}
+                <div class="mt-4 pt-6" aria-hidden="true">
+                    <div class="flex h-32 lg:h-56 gap-2 border-b border-zinc-200 dark:border-zinc-700">
+                        @foreach ($spending as $month)
+                            <flux:tooltip :content="$month['month']->format('F Y').': RM '.number_format($month['total'], 2)" class="flex h-full flex-1 items-end justify-center">
+                                <div class="relative w-6 rounded-t bg-accent" style="height: {{ round($month['total'] / $highest * 100, 1) }}%">
+                                    @if ($month['total'] > 0)
+                                        {{-- Rounded to fit on a phone; the tooltip has the exact amount. --}}
+                                        <span class="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 text-xs font-medium text-zinc-800 dark:text-white">
+                                            {{ number_format($month['total']) }}
+                                        </span>
+                                    @endif
+                                </div>
+                            </flux:tooltip>
+                        @endforeach
+                    </div>
+
+                    <div class="mt-2 flex gap-2">
+                        @foreach ($spending as $month)
+                            <div class="flex-1 text-center text-xs text-zinc-500 dark:text-zinc-400">{{ $month['month']->format('M') }}</div>
+                        @endforeach
+                    </div>
                 </div>
 
-                <div class="mt-2 flex gap-2">
-                    @foreach ($spending as $month)
-                        <div class="flex-1 text-center text-xs text-zinc-500 dark:text-zinc-400">{{ $month['month']->format('M') }}</div>
-                    @endforeach
-                </div>
-            </div>
-
-            <table class="sr-only">
-                <caption>{{ __('Paid per month') }}</caption>
-                <tr>
-                    <th scope="col">{{ __('Month') }}</th>
-                    <th scope="col">{{ __('Paid') }}</th>
-                </tr>
-                @foreach ($spending as $month)
+                <table class="sr-only">
+                    <caption>{{ __('Paid per month') }}</caption>
                     <tr>
-                        <td>{{ $month['month']->format('F Y') }}</td>
-                        <td><x-money :amount="$month['total']" /></td>
+                        <th scope="col">{{ __('Month') }}</th>
+                        <th scope="col">{{ __('Paid') }}</th>
                     </tr>
-                @endforeach
-            </table>
-        @endif
-    </section>
+                    @foreach ($spending as $month)
+                        <tr>
+                            <td>{{ $month['month']->format('F Y') }}</td>
+                            <td><x-money :amount="$month['total']" /></td>
+                        </tr>
+                    @endforeach
+                </table>
+            @endif
+        </section>
+
+        {{-- One bar per category, scaled to the highest category. --}}
+        <section class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+            <flux:heading size="lg" level="2">{{ __('Paid per category') }}</flux:heading>
+            <flux:text class="text-sm">{{ __('Last 6 months') }}</flux:text>
+
+            @if ($categories->isEmpty())
+                <flux:text class="mt-4">{{ __('No payments in the last 6 months.') }}</flux:text>
+            @else
+                <ul class="mt-4 space-y-3">
+                    @foreach ($categories as $category => $total)
+                        <li>
+                            <div class="flex justify-between gap-4 text-sm text-zinc-800 dark:text-white">
+                                <span>{{ ucfirst($category) }}</span>
+                                <span class="font-medium"><x-money :amount="$total" /></span>
+                            </div>
+                            <div class="mt-1 h-2 rounded-r bg-accent" style="width: {{ round($total / $categories->max() * 100, 1) }}%" aria-hidden="true"></div>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    </div>
 </div>

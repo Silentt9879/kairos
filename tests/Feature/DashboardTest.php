@@ -94,6 +94,26 @@ class DashboardTest extends TestCase
             });
     }
 
+    public function test_it_shows_the_last_six_months_per_category_highest_first(): void
+    {
+        $this->travelTo('2026-03-10');
+        $user = User::factory()->create();
+        $water = Bill::factory()->for($user)->create(['category' => 'utilities']);
+        $electricity = Bill::factory()->for($user)->create(['category' => 'utilities']);
+        $rent = Bill::factory()->for($user)->create(['category' => 'rent']);
+
+        Payment::factory()->for($water)->create(['period' => '2026-02-01', 'amount' => 25.50]);
+        Payment::factory()->for($electricity)->create(['period' => '2026-03-01', 'amount' => 180]);
+        Payment::factory()->for($rent)->create(['period' => '2025-10-01', 'amount' => 1000]);
+        Payment::factory()->for($rent)->create(['period' => '2025-09-01', 'amount' => 1000]); // too old
+        Payment::factory()->create(['period' => '2026-03-01', 'amount' => 500]); // another user's
+
+        Livewire::actingAs($user)
+            ->test(Dashboard::class)
+            ->assertViewHas('categories', fn (Collection $categories) => $categories->all() === ['rent' => 1000.0, 'utilities' => 205.5])
+            ->assertSeeInOrder(['Paid per category', 'Rent', 'RM 1,000.00', 'Utilities', 'RM 205.50']);
+    }
+
     public function test_a_bill_can_be_marked_paid_from_the_dashboard(): void
     {
         $this->travelTo('2026-03-10');

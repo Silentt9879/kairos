@@ -1,12 +1,24 @@
-@props(['heading', 'bills', 'empty'])
+@props(['heading', 'bills', 'empty', 'urgent' => false])
 
-<section class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-    <flux:heading size="lg" level="2">{{ $heading }}</flux:heading>
+{{-- An urgent list is shown in red, but only when there is something in it. --}}
+@php($alert = $urgent && $bills->isNotEmpty())
+
+<section @class([
+    'rounded-xl border p-4',
+    'border-zinc-200 dark:border-zinc-700' => ! $alert,
+    'border-red-300 bg-red-50 dark:border-red-400/40 dark:bg-red-400/10' => $alert,
+])>
+    <div class="flex items-center gap-2">
+        @if ($alert)
+            <flux:icon.exclamation-triangle variant="mini" class="text-red-600 dark:text-red-400" />
+        @endif
+        <flux:heading size="lg" level="2">{{ $heading }}</flux:heading>
+    </div>
 
     @if ($bills->isEmpty())
         <flux:text class="mt-2">{{ $empty }}</flux:text>
     @else
-        <div class="mt-2 divide-y divide-zinc-200 dark:divide-zinc-700">
+        <div @class(['mt-2 divide-y', 'divide-zinc-200 dark:divide-zinc-700' => ! $alert, 'divide-red-200 dark:divide-red-400/30' => $alert])>
             @foreach ($bills as $bill)
                 <div class="flex items-center justify-between gap-4 py-3">
                     <div class="min-w-0">
