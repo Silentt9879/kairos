@@ -27,6 +27,13 @@ class HomePageTest extends TestCase
             ->assertDontSee(route('register'));
     }
 
+    public function test_links_use_https_behind_the_hosts_proxy(): void
+    {
+        $this->get('http://kairos.test/', ['X-Forwarded-Proto' => 'https'])
+            ->assertSee('https://kairos.test/register')
+            ->assertDontSee('http://kairos.test');
+    }
+
     public function test_it_shows_an_example_reminder_email(): void
     {
         $this->travelTo('2026-03-13');

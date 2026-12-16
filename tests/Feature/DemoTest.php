@@ -66,16 +66,47 @@ class DemoTest extends TestCase
         $oldDemo->createToken('test');
         $this->post(route('logout'));
 
-        $this->travelTo('2026-03-11 10:00');
-        $this->post(route('demo.store'));
+        $this->travelTo('2026-03-11 08:00');
+        $this->artisan('model:prune', ['--model' => [User::class]])->assertSuccessful();
+        $this->assertModelExists($oldDemo);
 
+        $this->travelTo('2026-03-11 10:00');
         $this->artisan('model:prune', ['--model' => [User::class]])->assertSuccessful();
 
         $this->assertModelMissing($oldDemo);
         $this->assertSame(0, Bill::where('user_id', $oldDemo->id)->count());
         $this->assertDatabaseEmpty('personal_access_tokens');
         $this->assertModelExists($normalUser);
+    }
+
+    public function test_starting_a_demo_deletes_old_demo_accounts(): void
+    {
+        $this->travelTo('2026-03-10 09:00');
+        $normalUser = User::factory()->create();
+        $this->post(route('demo.store'));
+        $oldDemo = User::where('is_demo', true)->sole();
+        $this->post(route('logout'));
+
+        $this->travelTo('2026-03-11 10:00');
+        $this->post(route('demo.store'))->assertRedirect(route('dashboard'));
+
+        $this->assertModelMissing($oldDemo);
+        $this->assertModelExists($normalUser);
         $this->assertSame(1, User::where('is_demo', true)->count());
+    }
+
+    public function test_the_demo_limit_counts_each_visitor_separately(): void
+    {
+        $firstVisitor = ['X-Forwarded-For' => '203.0.113.1'];
+        $secondVisitor = ['X-Forwarded-For' => '203.0.113.2'];
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->post(route('demo.store'), [], $firstVisitor)->assertRedirect(route('dashboard'));
+            $this->post(route('logout'));
+        }
+
+        $this->post(route('demo.store'), [], $firstVisitor)->assertTooManyRequests();
+        $this->post(route('demo.store'), [], $secondVisitor)->assertRedirect(route('dashboard'));
     }
 
     public function test_demo_accounts_get_no_reminder_emails(): void

@@ -18,10 +18,13 @@ class DemoController extends Controller
      * Sign the visitor in to a new demo account with example bills.
      *
      * Every visitor gets their own account, so they can change anything without
-     * affecting others. Demo accounts are deleted after a day (see User::prunable()).
+     * affecting others. Demo accounts older than a day are deleted here as well as
+     * by the daily schedule, because free hosting may not run scheduled tasks.
      */
     public function store(CreateDemoBills $createDemoBills): RedirectResponse
     {
+        (new User)->pruneAll(); // only old demo accounts, see User::prunable()
+
         $user = DB::transaction(function () use ($createDemoBills) {
             $user = new User([
                 'name' => 'Demo User',

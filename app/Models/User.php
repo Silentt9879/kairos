@@ -56,7 +56,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * The accounts that "php artisan model:prune" deletes: only demo accounts older than a day.
+     * The accounts that model:prune and pruneAll() delete: only demo accounts older than a day.
      * Their bills and payments go with them (cascadeOnDelete).
      *
      * @return Builder<static>
