@@ -14,7 +14,7 @@
 
         <div class="flex flex-wrap gap-2">
             @if ($bill->canBeMarkedPaid())
-                <flux:button variant="primary" icon="check" wire:click="markPaid({{ $bill->id }})">
+                <flux:button variant="primary" icon="check" wire:click="openPaymentForm">
                     {{ __('Mark paid') }}
                 </flux:button>
             @endif
@@ -33,6 +33,25 @@
             </flux:button>
         </div>
     </div>
+
+    <flux:modal name="record-payment" class="w-full max-w-md">
+        <form wire:submit="recordPayment" class="space-y-6">
+            <div>
+                <flux:heading size="lg">{{ __('Mark :name paid', ['name' => $bill->name]) }}</flux:heading>
+                <flux:text class="mt-1">{{ __('For the bill due on :date.', ['date' => $bill->nextDueDate()->format('j M Y')]) }}</flux:text>
+            </div>
+
+            <flux:input wire:model="amount" :label="__('Amount paid (RM)')" type="number" step="0.01" min="0.01" required />
+            <flux:input wire:model="paid_on" :label="__('Paid on')" type="date" :max="now()->toDateString()" required />
+
+            <div class="flex justify-end gap-2">
+                <flux:modal.close>
+                    <flux:button variant="ghost">{{ __('Cancel') }}</flux:button>
+                </flux:modal.close>
+                <flux:button variant="primary" type="submit">{{ __('Save payment') }}</flux:button>
+            </div>
+        </form>
+    </flux:modal>
 
     <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">

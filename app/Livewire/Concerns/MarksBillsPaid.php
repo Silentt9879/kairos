@@ -6,12 +6,12 @@ use App\Models\Bill;
 use Flux\Flux;
 
 /**
- * The "Mark paid" action, shared by the bills list and the bill detail page.
+ * The one-click "Mark paid" action, shared by the bills list and the dashboard.
  */
 trait MarksBillsPaid
 {
     /**
-     * Record a payment for the bill's next due period.
+     * Record a payment of the bill's usual amount, paid today, for its next due period.
      */
     public function markPaid(int $billId): void
     {

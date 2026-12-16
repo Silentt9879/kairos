@@ -60,18 +60,62 @@ class BillShowTest extends TestCase
     {
         $this->travelTo('2026-03-10');
         $user = User::factory()->create();
-        $bill = Bill::factory()->for($user)->create(['due_day' => 15]);
+        $bill = Bill::factory()->for($user)->create(['amount' => 180, 'due_day' => 15]);
 
         $this->actingAs($user);
 
         Livewire::test(BillShow::class, ['bill' => $bill])
             ->assertSee('Mark paid')
-            ->call('markPaid', $bill->id)
+            ->call('openPaymentForm')
+            ->assertSet('amount', '180.00')
+            ->assertSet('paid_on', '2026-03-10')
+            ->call('recordPayment')
+            ->assertHasNoErrors()
             ->assertSee('March 2026')
-            ->assertSee('Paid')
-            ->assertDontSee('Mark paid');
+            ->assertDontSee('Mark paid')
+            ->call('recordPayment'); // a second click must not pay April too
 
         $this->assertSame(1, $bill->payments()->count());
+    }
+
+    public function test_the_amount_and_date_of_a_payment_can_be_changed(): void
+    {
+        $this->travelTo('2026-03-10');
+        $user = User::factory()->create();
+        $bill = Bill::factory()->for($user)->create(['amount' => 180, 'due_day' => 15]);
+
+        $this->actingAs($user);
+
+        Livewire::test(BillShow::class, ['bill' => $bill])
+            ->call('openPaymentForm')
+            ->set('amount', '203.45')
+            ->set('paid_on', '2026-03-08')
+            ->call('recordPayment')
+            ->assertHasNoErrors();
+
+        $payment = $bill->payments()->sole();
+
+        $this->assertSame('203.45', $payment->amount);
+        $this->assertSame('2026-03-08', $payment->paid_on->toDateString());
+        $this->assertSame('2026-03-01', $payment->period->toDateString());
+        $this->assertSame('180.00', $bill->refresh()->amount); // the usual amount stays the same
+    }
+
+    public function test_a_payment_needs_a_real_amount_and_a_date_that_is_not_in_the_future(): void
+    {
+        $this->travelTo('2026-03-10');
+        $user = User::factory()->create();
+        $bill = Bill::factory()->for($user)->create(['due_day' => 15]);
+
+        $this->actingAs($user);
+
+        Livewire::test(BillShow::class, ['bill' => $bill])
+            ->set('amount', '0')
+            ->set('paid_on', '2026-03-11')
+            ->call('recordPayment')
+            ->assertHasErrors(['amount', 'paid_on']);
+
+        $this->assertSame(0, $bill->payments()->count());
     }
 
     public function test_the_latest_payment_can_be_undone(): void

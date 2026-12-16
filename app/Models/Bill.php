@@ -150,12 +150,13 @@ class Bill extends Model
     }
 
     /**
-     * Record a payment of the bill's amount for its next due period.
+     * Record a payment for the bill's next due period.
+     * Without a date or an amount, it was paid today and for the bill's usual amount.
      */
-    public function markPaid(?CarbonImmutable $paidOn = null): Payment
+    public function markPaid(?CarbonImmutable $paidOn = null, ?string $amount = null): Payment
     {
         $payment = $this->payments()->create([
-            'amount' => $this->amount,
+            'amount' => $amount ?? $this->amount,
             'paid_on' => $paidOn ?? CarbonImmutable::today(),
             'period' => $this->nextDueDate()->startOfMonth(),
         ]);
