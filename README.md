@@ -4,7 +4,7 @@
 
 *Pay every bill at the right moment.*
 
-Kairos (ÎºÎ±Î¹ÏÏŒÏ‚) is the ancient Greek word for "the right moment". It's a small web app for
+Kairos (καιρός) is the ancient Greek word for "the right moment". It's a small web app for
 keeping track of recurring bills and subscriptions: what's due, what's paid and what's overdue.
 
 **Live site: [kairosbills.up.railway.app](https://kairosbills.up.railway.app)**. Click **Try the demo**
@@ -15,7 +15,7 @@ using it, so the first page can be slow to load.
 
 ![A guided tour of Kairos in six steps: start the demo, read the dashboard, add a bill, find a bill, mark a bill paid and check its payment history](docs/video/kairos-tutorial.webp)
 
-A 1Â½-minute tour of the live demo, step by step. You can also
+A 1½-minute tour of the live demo, step by step. You can also
 [download it as a full-quality video (MP4, 8 MB)](docs/video/kairos-tutorial.mp4?raw=true).
 The same six steps in writing:
 
