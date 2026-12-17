@@ -13,10 +13,11 @@ using it, so the first page can be slow to load.
 
 ## Video guide
 
-[![A guided tour of Kairos in six steps: start the demo, read the dashboard, add a bill, find a bill, mark a bill paid and check its payment history](docs/video/kairos-tutorial.gif)](docs/video/kairos-tutorial.mp4)
+![A guided tour of Kairos in six steps: start the demo, read the dashboard, add a bill, find a bill, mark a bill paid and check its payment history](docs/video/kairos-tutorial.gif)
 
-A 1½-minute tour of the live demo, step by step. For the full-quality version, click the animation or
-download the [video (MP4, 5 MB)](docs/video/kairos-tutorial.mp4). The same six steps in writing:
+A 1½-minute tour of the live demo, step by step. You can also
+[download it as a full-quality video (MP4, 5 MB)](docs/video/kairos-tutorial.mp4?raw=true).
+The same six steps in writing:
 
 1. **Start the demo.** Open the [live site](https://kairosbills.up.railway.app) and click
    **Try the demo**. There's no sign-up: you get your own copy with example bills, deleted after a day.
