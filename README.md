@@ -15,25 +15,6 @@ using it, so the first page can be slow to load.
 
 ![A guided tour of Kairos in six steps: start the demo, read the dashboard, add a bill, find a bill, mark a bill paid and check its payment history](docs/video/kairos-tutorial.webp)
 
-A 1½-minute tour of the live demo, step by step. You can also
-[download it as a full-quality video (MP4, 8 MB)](docs/video/kairos-tutorial.mp4?raw=true).
-The same six steps in writing:
-
-1. **Start the demo.** Open the [live site](https://kairosbills.up.railway.app) and click
-   **Try the demo**. There's no sign-up: you get your own copy with example bills, deleted after a day.
-2. **Read your dashboard.** See what's due this month, what you've paid and what's left to pay.
-   Overdue bills are in red, next to the bills due in the next 7 days. Scroll down to see what you
-   paid each month and per category.
-3. **Add a bill.** Click **Add bill**. Type the name, choose a category and enter the amount. Then set
-   the due day and how many days before it you want a reminder email, and click **Save**.
-4. **Find any bill.** The **Bills** page lists your bills by next due date, each marked overdue, due
-   or paid. Search by name, or filter by category and status.
-5. **Mark a bill paid.** Click **Mark paid**, and the bill's next due date moves on to the next month
-   (or year). Paid a different amount? Open the bill, click **Mark paid** and type what you really
-   paid and when.
-6. **Check payment history.** A bill's page lists every payment with its date and amount, and the
-   total paid. Marked one paid by mistake? Click **Undo** on the latest payment.
-
 ## Screenshots
 
 | Home page | Dashboard |
