@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // The live site sits behind the host's proxy. Trust its headers, so Laravel
         // makes https links and sees each visitor's own IP address.
         $middleware->trustProxies(at: '*');
+
+        // Set by JavaScript in resources/js/app.js, so Laravel must read it without decrypting it.
+        $middleware->encryptCookies(except: ['cookie_notice']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

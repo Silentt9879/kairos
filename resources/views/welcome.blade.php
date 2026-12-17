@@ -97,6 +97,8 @@
                 <p>{{ __('Kairos (καιρός) is the ancient Greek word for the right moment.') }}</p>
                 <a href="https://github.com/Silentt9879/kairos" class="underline underline-offset-4">{{ __('Source code on GitHub') }}</a>
             </footer>
+
+            <x-cookie-notice />
         </div>
     </body>
 </html>
