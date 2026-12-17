@@ -32,6 +32,7 @@
                             <flux:text class="text-xs">
                                 {{ __('Created :date', ['date' => $token->created_at?->format('j M Y')]) }}
                                 · {{ $token->last_used_at ? __('last used :date', ['date' => $token->last_used_at->format('j M Y')]) : __('never used') }}
+                                · {{ $token->expires_at ? __('expires :date', ['date' => $token->expires_at->format('j M Y')]) : __('never expires') }}
                             </flux:text>
                         </div>
 

@@ -12,7 +12,8 @@ Route::view('/', 'welcome')->name('home');
 // Each click makes a new account, so limit it to 10 a minute per visitor.
 Route::post('demo', [DemoController::class, 'store'])->middleware(['guest', 'throttle:10,1'])->name('demo.store');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+// 'auth.session' signs out other devices when the password changes.
+Route::middleware(['auth', 'auth.session', 'verified'])->group(function () {
     Route::livewire('dashboard', Dashboard::class)->name('dashboard');
 
     Route::livewire('bills', BillList::class)->name('bills.index');

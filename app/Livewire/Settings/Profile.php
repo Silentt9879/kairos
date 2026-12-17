@@ -6,6 +6,7 @@ use App\Concerns\ProfileValidationRules;
 use Flux\Flux;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
@@ -45,6 +46,14 @@ class Profile extends Component
 
         $user->fill($validated);
 
+        // Demo accounts have made-up addresses and are deleted after a day, so they keep them.
+        // Otherwise the demo could be used to send verification emails to strangers.
+        if ($user->is_demo && $user->isDirty('email')) {
+            $this->addError('email', __('Demo accounts cannot change their email address.'));
+
+            return;
+        }
+
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
         }
@@ -66,6 +75,17 @@ class Profile extends Component
 
             return;
         }
+
+        // At most 3 emails an hour per account, so this link can't be used to send spam.
+        $key = 'resend-verification:'.$user->id;
+
+        if (RateLimiter::tooManyAttempts($key, 3)) {
+            Flux::toast(variant: 'danger', text: __('Too many emails sent. Please try again later.'));
+
+            return;
+        }
+
+        RateLimiter::hit($key, 3600);
 
         try {
             $user->sendEmailVerificationNotification();

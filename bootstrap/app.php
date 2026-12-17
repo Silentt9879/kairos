@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Set by JavaScript in resources/js/app.js, so Laravel must read it without decrypting it.
         $middleware->encryptCookies(except: ['cookie_notice']);
+
+        $middleware->append(SecurityHeaders::class);
+
+        // Limits signing up and "Forgot password", see FortifyServiceProvider. Other pages aren't limited.
+        $middleware->web(append: 'throttle:email-forms');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

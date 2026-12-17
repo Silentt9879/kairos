@@ -107,7 +107,8 @@ the others are still sent, and the failed one is tried again on the next run.
 ## REST API
 
 Every request needs a token. Sign in, open **Settings > API tokens**, create a token and copy
-it: it's shown only once. Send it in an `Authorization: Bearer` header. Responses are JSON.
+it: it's shown only once, and it works for 90 days. Send it in an `Authorization: Bearer` header.
+Responses are JSON.
 
 | Method and path | What it does |
 | --- | --- |
@@ -157,8 +158,8 @@ A bill looks like this:
 }
 ```
 
-Without a valid token the API answers `401`, invalid data gets `422` with the errors, and
-another user's bill gets `403`.
+Without a valid token the API answers `401`, invalid data gets `422` with the errors,
+another user's bill gets `403`, and more than 60 requests a minute get `429`.
 
 ## Tests
 

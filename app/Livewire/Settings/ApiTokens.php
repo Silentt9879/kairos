@@ -24,7 +24,8 @@ class ApiTokens extends Component
         $this->validate(['name' => ['required', 'string', 'max:255']]);
 
         // Sanctum stores only a hash of the token, so this is the only time it can be shown.
-        $this->newToken = Auth::user()->createToken($this->name)->plainTextToken;
+        // It stops working after 90 days, so a forgotten or leaked token doesn't work forever.
+        $this->newToken = Auth::user()->createToken($this->name, ['*'], now()->addDays(90))->plainTextToken;
 
         $this->reset('name');
     }

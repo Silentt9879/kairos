@@ -6,8 +6,8 @@ use App\Http\Controllers\Api\SendRemindersController;
 use Illuminate\Support\Facades\Route;
 
 // Every request for bills needs a user's token: "Authorization: Bearer <token>".
-// Tokens are created on the Settings > API tokens page.
-Route::middleware('auth:sanctum')->name('api.')->group(function () {
+// Tokens are created on the Settings > API tokens page. Each account can make 60 requests a minute.
+Route::middleware(['auth:sanctum', 'throttle:60,1'])->name('api.')->group(function () {
     Route::get('bills', [BillController::class, 'index'])->name('bills.index');
     Route::post('bills', [BillController::class, 'store'])->name('bills.store');
     Route::post('bills/{bill}/payments', [BillPaymentController::class, 'store'])->name('bills.payments.store');
