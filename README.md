@@ -7,7 +7,7 @@
 Kairos (καιρός) is the ancient Greek word for "the right moment". It's a small web app for
 keeping track of recurring bills and subscriptions: what's due, what's paid and what's overdue.
 
-**Live site: [kairosbills.up.railway.app](https://kairosbills.up.railway.app)**. Click **Try the demo**
+**Live site: [kairos.silentindustries.dev](https://kairos.silentindustries.dev)**. Click **Try the demo**
 to look around with example bills, no sign-up needed. It's on a free plan that sleeps when nobody is
 using it, so the first page can be slow to load.
 
