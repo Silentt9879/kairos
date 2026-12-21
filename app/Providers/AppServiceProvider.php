@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
@@ -28,7 +29,22 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureUrls();
         $this->addBrevoMailer();
+    }
+
+    /**
+     * Build links from APP_URL when it's an https address, as the live site's is, rather than from the
+     * address each request came to. The live site is reached through a proxy with an address of its own,
+     * and the host passes each request on to the app as if it came to the host's own address.
+     */
+    protected function configureUrls(): void
+    {
+        $url = config('app.url');
+
+        if (is_string($url) && str_starts_with($url, 'https://')) {
+            URL::forceRootUrl($url);
+        }
     }
 
     /**

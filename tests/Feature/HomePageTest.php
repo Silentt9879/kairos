@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -34,6 +35,25 @@ class HomePageTest extends TestCase
             ->assertDontSee('http://kairos.test');
     }
 
+    public function test_links_use_app_url_when_the_site_is_reached_through_another_address(): void
+    {
+        $this->bootUrlsWith('https://kairos.example');
+
+        $this->get('http://kairos.test/', ['X-Forwarded-Proto' => 'https'])
+            ->assertSee('https://kairos.example/register')
+            ->assertSee('https://kairos.example/build/', false)
+            ->assertDontSee('kairos.test');
+    }
+
+    public function test_links_use_the_requests_address_while_app_url_is_not_https(): void
+    {
+        $this->bootUrlsWith('http://localhost:8000');
+
+        $this->get('http://kairos.test/')
+            ->assertSee('http://kairos.test/register')
+            ->assertDontSee('localhost:8000');
+    }
+
     public function test_it_shows_an_example_reminder_email(): void
     {
         $this->travelTo('2026-03-13');
@@ -52,5 +72,15 @@ class HomePageTest extends TestCase
 
         $this->travelTo('2026-03-29');
         $this->get(route('home'))->assertSee('Every bill is paid.');
+    }
+
+    /**
+     * Set APP_URL, then set the app up again, as it does when it starts.
+     */
+    private function bootUrlsWith(string $url): void
+    {
+        config(['app.url' => $url]);
+
+        (new AppServiceProvider($this->app))->boot();
     }
 }
